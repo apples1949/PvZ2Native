@@ -369,6 +369,22 @@ the same PvZ2Native core used by the command-line executable.
 
 2. Run `pvz2native(.exe)`. On the first launch it writes a `config.ini` with every option documented and turned off.
 
+### First launch: the Welcome dialog
+
+9.6.1 / 9.8.1 open with a one-time **Welcome!** dialog (player name plus the EA
+Privacy Policy / User Agreement). It is drawn by the engine and, like every
+other text field, it needs the host keyboard:
+
+1. click the white text field (the engine turns SDL text input on with
+   `Device_ShowKeyboard`);
+2. type a name;
+3. press **Enter** to commit it, or click **ACCEPT** / **接受**.
+
+On 9.8.1 the ACCEPT click is sometimes swallowed by the still-focused text
+field -- Enter always commits. Once accepted the name is saved as `CurUser` in
+`save/prefs.dat` and the dialog does not appear again. Deleting `save/` brings
+it back.
+
 If your files live elsewhere or you want to try 4.5.2, edit `config.ini`:
 
 ```ini
