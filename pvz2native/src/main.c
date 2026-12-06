@@ -188,7 +188,7 @@ static void update_fps_title(void) {
     if (elapsed >= 500) {
         double fps = (double)frames * 1000.0 / (double)elapsed;
         char title[64];
-        SDL_snprintf(title, sizeof(title), "PvZ2Native - %.0f FPS", fps);
+        SDL_snprintf(title, sizeof(title), "%s - %.0f FPS", pvz2_config()->window_title, fps);
         if (g_window) SDL_SetWindowTitle(g_window, title);
         frames = 0;
         window_start = now;
@@ -225,7 +225,7 @@ static void host_pump(void) {
         char status[160];
         char title[224];
         pvz2_session_status(status, sizeof(status));
-        SDL_snprintf(title, sizeof(title), "PvZ2Native - %s", status);
+        SDL_snprintf(title, sizeof(title), "%s - %s", pvz2_config()->window_title, status);
         SDL_SetWindowTitle(g_window, title);
     }
 
@@ -314,7 +314,8 @@ int main(int argc, char **argv) {
     pvz2_surface_set((uint32_t)launch_w, (uint32_t)launch_h);
     printf("video: launching at %dx%d%s\n", launch_w, launch_h,
            start_fullscreen ? " (fullscreen)" : "");
-    SDL_Window *window = SDL_CreateWindow("PvZ2Native", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    SDL_Window *window = SDL_CreateWindow(pvz2_config()->window_title, SDL_WINDOWPOS_CENTERED,
+                                          SDL_WINDOWPOS_CENTERED,
                                            launch_w, launch_h,
                                            SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     if (!window) {

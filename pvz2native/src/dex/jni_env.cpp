@@ -566,6 +566,7 @@ const HookTable &hook_table() {
         HookTable t;
         register_android_game_app(t);
         register_android_surface_view(t);
+        register_gcs_platform(t);
         register_android_http(t);
         register_framework_activity(t);
         register_google_play(t);

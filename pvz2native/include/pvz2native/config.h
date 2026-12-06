@@ -48,6 +48,21 @@ typedef struct pvz2_config {
      * purchasable. Defaults ON -- see pvz2_config_load. */
     int emulate_iap;
 
+    /* Skip the 9.9.x front end's GAME_IdentityManagement state. That state
+     * waits for the Glu identity/personalization handshake to finish, which
+     * needs the network; offline the game never leaves it and the screen stays
+     * empty. When on (default) the state machine is moved straight to
+     * GAME_MainMenu. 0 leaves the wait in place. */
+    int skip_identity_check;
+
+    /* Skip the 9.9.x CDN "Patching Screen" check at startup. The engine's CDN
+     * update asks the network for a patch manifest and then waits for a reply;
+     * offline that reply never arrives, so the game sits on the patching screen
+     * forever ("Checking CDN Update..."). When on (default) the state machine's
+     * Manifesting handler is rewritten into its done case, so the game proceeds
+     * with the content already in the .obb. 0 leaves the check in place. */
+    int skip_cdn_check;
+
     /* Identity strings the engine asks Java for -- end up in save files, the
      * fabricated purchase receipt and analytics payloads. package_name is the
      * one with a correctness requirement: ResourceManager builds the RSB path
@@ -77,6 +92,10 @@ typedef struct pvz2_config {
      * only the STARTING size. fullscreen starts the window borderless-fullscreen
      * (F11 toggles it at runtime either way). */
     char video_mode[16];
+    /* Window title prefix, so several builds/emulators can run side by side and
+     * still be told apart in the taskbar. The FPS (or the boot status) is
+     * appended to it. */
+    char window_title[48];
     int video_width;
     int video_height;
     int video_fullscreen;

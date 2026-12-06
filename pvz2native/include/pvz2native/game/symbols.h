@@ -95,6 +95,15 @@ struct GameSymbols {
         std::uint32_t notify_surface_change;
         std::uint32_t notify_app_running;
         std::uint32_t notify_focus_change;
+
+        /* PVZHotUIGameState's SetState(int stateId) -- the HotUI front end's
+         * game-state machine, new in 9.9.x. Its states are 88-byte StateDefs at
+         * this+8, indexed by the state id (0..25); the current id lives at
+         * this+2308. Offline the machine parks on GAME_IdentityManagement (4)
+         * waiting for the Glu identity handshake, which can never complete, so
+         * [game] skip_identity_check calls this to move on to GAME_MainMenu (9).
+         * 0 for versions without such a machine. */
+        std::uint32_t game_state_set;
     } native;
 
     /* How many dummy words precede (width, height) in the onSurfaceChanged
@@ -174,6 +183,17 @@ struct GameSymbols {
          * "Unable to contact store" dialog, which is that branch being honest. */
         std::uint32_t purchase_local_receipt;
         std::uint32_t purchase_receipt_verdict;
+
+        /* [game] skip_cdn_check -- the 9.9.x "Patching Screen" state machine.
+         * cdn_skip_branch is the first instruction of the "Manifesting" handler
+         * (the state that starts the CDN network check and then waits for a
+         * reply that never arrives offline); it is rewritten into a branch to
+         * cdn_skip_target, the state machine's "done" case. cdn_skip_expect is
+         * the original word, verified before the write. Offsets into the .so;
+         * 0 means not mapped. */
+        std::uint32_t cdn_skip_branch;
+        std::uint32_t cdn_skip_target;
+        std::uint32_t cdn_skip_expect;
     } patch;
 
     /* What diagnostics/guest_probe reads to explain a frame that draws nothing.

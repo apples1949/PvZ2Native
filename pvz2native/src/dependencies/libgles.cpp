@@ -436,7 +436,10 @@ void log_gl_step(GuestCall &c, const char *what, int a, int b) {
     c.log("[gl-order] fbo=%d program=%d  %s(%d, %d)", fbo, program, what, a, b);
 }
 
+namespace { std::atomic<unsigned> g_frame_draws{0}; }
+
 void gl_glDrawArrays(GuestCall &c) {
+    g_frame_draws.fetch_add(1);
     /* The composite pass is the draw that happens with the window bound.
      *
      * Draw #0 puts real pixels on the window (9/9 non-black); every later one
@@ -1420,6 +1423,9 @@ void gl_glGetUniformLocation(GuestCall &c) {
 }
 
 }  // namespace
+
+extern "C" unsigned pvz2_gfx_frame_draws(void) { return g_frame_draws.load(); }
+extern "C" void pvz2_gfx_reset_frame_draws(void) { g_frame_draws.store(0); }
 
 bool gl_strict_enabled() { return pvz2_config()->gl_strict != 0; }
 

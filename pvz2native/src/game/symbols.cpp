@@ -362,6 +362,82 @@ const GameSymbols kVersions[] = {
         .game_app_init_args      = kGameAppInitArgsModern,
         .game_app_init_arg_count = kCount(kGameAppInitArgsModern),
     },
+
+    /* --- 9.9.2 (ROW, versionCode 715, armeabi-v7a) ------------------------
+     *
+     * The current ROW release (the "no Google verification" repack ships
+     * main.715.com.ea.game.pvz2_row.obb). Same ARM32 shape and the same 9.x
+     * native set as 9.8.1; only the addresses moved, so runtime/ and engine/
+     * again needed no change.
+     *
+     * Located exactly like 9.8.1: JNI_OnLoad (0x12f2558) registers four arrays;
+     * the lifecycle / surface / HTTP arrays sit in .data.rel.ro from
+     * 0x1deffe8 (lifecycle), 0x1df00d0 (surface, PumpMessageQueue fourth) and
+     * 0x1df17ac (HTTP, HttpTransactionError fourth) and were decoded whole.
+     *
+     * The natives are thunks into the 0x12f38xx / 0x12f8xx implementations:
+     * onSurfaceChanged does MOV R5,R2 / MOV R4,R3 (pad 1), the real
+     * onDrawFrame (0x1301248) opens with LDRB r0,[r4,#0x13c], and the three
+     * Notify* setters write [r0,#0x144], [#0x145] and [#0x146], so the probe
+     * offsets are 9.8.1's. App driver global: LDR r0,[pc,r0] in the
+     * onDrawFrame thunk lands on 0x1e8217c. */
+    {
+        .version = "9.9.2",
+        .native = {
+            .game_app_initialize                = 0x12f28bc,
+            .application_will_finish_launching  = 0x12f37f8,
+            .application_did_finish_launching   = 0x12f38dc,
+            .application_will_become_foreground = 0x12f38e8,
+            .application_did_become_active      = 0x12f38ec,
+            .on_surface_created                 = 0x12f8aa0,
+            .on_surface_changed                 = 0x12f8b3c,
+            .on_draw_frame                      = 0x12f8c38,
+            .pump_message_queue                 = 0x12f8a90,
+            .create_lifecycle_observer          = 0x12f2ff8,
+            .notify_surface_change              = 0x12f3a78, /* -> driver+326 */
+            .notify_app_running                 = 0x12f3a64, /* -> driver+325 */
+            .notify_focus_change                = 0x12f3a50, /* -> driver+324 */
+            /* PVZHotUIGameState::SetState(int) -- see symbols.h. Reached from
+             * sub_9603B4 (the front end's constructor): the state table is 26
+             * 88-byte StateDefs at this+8, the current id at this+2308. */
+            .game_state_set                     = 0x963890,
+        },
+        .surface_changed_pad = 1,
+        .global = {
+            .app_driver = 0x1e8217c,
+        },
+        .jni_native = {
+            .http_transaction_error = 0x131a950,
+        },
+        .patch = {
+            /* The "Patching Screen" state machine (0xf3c690). Its state lives at
+             * this+0x84 and is dispatched through the jump table at 0xf3c73c;
+             * the Manifesting handler starts at 0xf3c7d8 ("Checking CDN Update
+             * (see CDN download log for more info)") and calls the CDN manager,
+             * which asks the network and never gets an answer offline. The
+             * handler is rewritten into `B 0xf3c9e4` -- the switch's "done"
+             * case -- when [game] skip_cdn_check is on.
+             *
+             *   site   0xf3c7d8: MOV R0, #0x40   (case 2 prologue)
+             *   target 0xf3c9e4: MOV R0, R5      (case 8: done)
+             * An out-of-range or mismatched site is reported and skipped, never
+             * written blind. */
+            .cdn_skip_branch = 0xf3c7d8,
+            .cdn_skip_target = 0xf3c9e4,
+            .cdn_skip_expect = 0xe3a00040, /* MOV R0, #0x40 */
+        },
+        .probe = {
+            .gate_skip_frame = 316,
+            .gate_focus      = 324,
+            .gate_running    = 325,
+            .gate_surface    = 326,
+        },
+        /* input: not mapped for this build. */
+        .fingerprint_draw_frame    = 0xE79F0000E59F0004ull, /* LDR R0,[PC,#4]; LDR R0,[PC,R0]     */
+        .fingerprint_game_app_init = 0xE28DB01CE92D4FF0ull, /* PUSH {R4-R11,LR}; ADD R11,SP,#0x1C */
+        .game_app_init_args      = kGameAppInitArgsModern,
+        .game_app_init_arg_count = kCount(kGameAppInitArgsModern),
+    },
 };
 
 const GameSymbols *g_active = &kUnknown;

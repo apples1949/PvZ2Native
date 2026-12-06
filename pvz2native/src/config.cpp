@@ -136,6 +136,11 @@ const Setting kSettings[] = {
      "  mode = native -> match the display's full resolution (sharpest, heaviest)\n"
      "An explicit width AND height (both > 0) override mode and are used as-is.",
      "auto", nullptr},
+    {"video", "window_title", nullptr, Kind::kString, offsetof(pvz2_config_t, window_title),
+     sizeof(g_config.window_title),
+     "Window title prefix. The FPS (or the boot progress) is appended to it, so\n"
+     "  two builds running side by side can be told apart in the taskbar.\n"
+     "  Default \"PvZ2Native\".", "PvZ2Native", nullptr},
     {"video", "width", nullptr, Kind::kInt, offsetof(pvz2_config_t, video_width), 0, nullptr,
      nullptr, "0"},
     {"video", "height", nullptr, Kind::kInt, offsetof(pvz2_config_t, video_height), 0, nullptr,
@@ -161,6 +166,21 @@ const Setting kSettings[] = {
      "Emulated in-app purchases: on = the store is available and every purchase\n"
      "the game requests completes for free; off = store reports not supported.",
      "1", nullptr},
+    {"game", "skip_identity_check", nullptr, Kind::kBool, offsetof(pvz2_config_t, skip_identity_check),
+     0,
+     "Skip the 9.9.x front end's GAME_IdentityManagement state. It waits for the\n"
+     "Glu identity/personalization handshake, which needs the network; offline the\n"
+     "game never leaves it and the screen stays empty. On (default) the game state\n"
+     "machine moves straight to GAME_MainMenu. Off leaves the wait in place.",
+     "1", nullptr},
+    {"game", "skip_cdn_check", nullptr, Kind::kBool, offsetof(pvz2_config_t, skip_cdn_check), 0,
+     "Skip the 9.9.x CDN \"Patching Screen\" check at startup. The engine asks the\n"
+     "network for a patch manifest and then waits for a reply; offline that reply\n"
+     "never arrives, so the game can sit on the patching screen. On turns that\n"
+     "state into its done case and the game proceeds with the content already in\n"
+     "the .obb. Off (the default) leaves the check in place -- the 9.9.2 ROW build\n"
+     "does not reach that screen, so this is only for testing the CDN path.",
+     "0", nullptr},
 
     {"game", "package_name", nullptr, Kind::kString, offsetof(pvz2_config_t, package_name),
      sizeof(g_config.package_name),

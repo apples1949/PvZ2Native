@@ -102,10 +102,42 @@ bool accept_receipt_locally(pvz2_elf_image_t *img) {
     return false;
 }
 
+/* Rewrites the CDN "Manifesting" handler of the 9.9.x patching state machine
+ * into a branch to its "done" case. The handler starts a CDN network check and
+ * then waits; with no network the reply never comes and the game sits on the
+ * patching screen forever. The branch is computed from the two offsets in
+ * symbols.cpp, so a version whose layout differs is simply not patched. */
+bool skip_cdn_manifesting(pvz2_elf_image_t *img) {
+    const std::uint32_t site = sym().patch.cdn_skip_branch;
+    const std::uint32_t target = sym().patch.cdn_skip_target;
+    const std::uint32_t expect = sym().patch.cdn_skip_expect;
+    if (site == 0 || target == 0) return false; /* not mapped for this build */
+    if (!in_image(img, site) || !in_image(img, target)) {
+        std::printf("pvz2: [patch] cdn skip: site/target outside the image -- skipped\n");
+        return false;
+    }
+    /* ARM B: cond 1010, imm24 = (target - pc) / 4 with pc = site + 8. */
+    const std::int64_t delta = (std::int64_t)target - ((std::int64_t)site + 8);
+    if ((delta & 3) != 0 || delta < -(1 << 25) || delta >= (1 << 25)) {
+        std::printf("pvz2: [patch] cdn skip: 0x%x -> 0x%x is not a reachable ARM branch -- "
+                    "skipped\n", site, target);
+        return false;
+    }
+    const std::uint32_t branch = 0xEA000000u | ((std::uint32_t)(delta / 4) & 0x00FFFFFFu);
+    if (!rewrite_word(img, site, expect, branch, "cdn: skip the manifest check")) return false;
+    std::printf("pvz2: [patch] cdn: %s disabled -- manifesting state branches straight to done "
+                "(0x%x -> 0x%x)\n", "CDN check", site, target);
+    return true;
+}
+
 }  // namespace
 
 void game_apply_patches(pvz2_elf_image_t *img) {
     if (img == nullptr) return;
+
+    /* CDN skip is independent of the store: apply it before the emulate_iap
+     * early-out below. */
+    if (pvz2_config()->skip_cdn_check != 0) skip_cdn_manifesting(img);
 
     /* With the emulated store off the engine is meant to find no store at all,
      * and "no connection" is a perfectly good reason for it to say so. */

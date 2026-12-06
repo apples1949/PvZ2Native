@@ -175,6 +175,7 @@ void report_call_census();
 /* One registrar per Java class, each in its own file under src/dex/hooks/. */
 void register_android_game_app(HookTable &t);
 void register_android_surface_view(HookTable &t);
+void register_gcs_platform(HookTable &t);
 void register_android_http(HookTable &t);
 void register_framework_activity(HookTable &t);
 void register_google_play(HookTable &t);

@@ -36,6 +36,12 @@ void pvz2_surface_set(uint32_t width, uint32_t height);
 uint32_t pvz2_surface_width(void);
 uint32_t pvz2_surface_height(void);
 
+/* Draw calls issued since the last pvz2_gfx_reset_frame_draws(): the engine
+ * layer uses this to tell "the front end is showing a dialog" (many draws) from
+ * "only the background is left" (a handful). */
+unsigned pvz2_gfx_frame_draws(void);
+void pvz2_gfx_reset_frame_draws(void);
+
 /* The touch coordinate space, frozen at the FIRST pvz2_surface_set -- i.e. the
  * launch resolution -- and never updated afterwards.
  *

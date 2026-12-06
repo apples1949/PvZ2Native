@@ -80,11 +80,20 @@ The version is detected by a **byte fingerprint** at two known native functions;
 | **4.5.2** (2016) | `main.147.com.ea.game.pvz2_row.obb` | 🟢 Boots to the menu |
 | **9.6.1** | `main.675.com.ea.game.pvz2_rfl.obb` (Reflourished 1.3.1) or `main.675.com.ea.game.pvz2_gt.obb` (Grind Thousand 2.2 — same native binary) | 🟢 Boots to the menu |
 | **9.8.1** (ECLISE 汉化 60FPS, versionCode 702) | `main.702.com.ea.game.pvz2_app.obb` | 🟢 Boots to the menu |
+| **9.9.2** (ROW, versionCode 715) | `main.715.com.ea.game.pvz2_row.obb` | 🟢 Playable (age gate, menu, tutorial, world map) |
 
 Builds from 9.6.1 onwards are linked against `libc++_shared.so` and `libNimble.so`
 as real `DT_NEEDED` dependencies. Copy both out of the APK's `lib/armeabi-v7a/`
 into the same `lib/` folder as `libPVZ2.so`; without them the loader refuses the
 image because its C++ data imports (RTTI, `std::cout`, …) cannot be resolved.
+
+9.9.x added a front-end game-state machine with two states that wait on a
+network round-trip -- `GAME_IdentityManagement` / `GAME_AppTracking` (the Glu
+identity/personalization handshake) -- and the age gate itself only advances
+once its consent report comes back. Offline the game used to sit on the age gate
+or on a background-only screen forever. `[game] skip_identity_check` (on by
+default) watches that state machine and moves it on to `GAME_MainMenu` once the
+player has answered the gate, so the menu and the game itself come up normally.
 
 Reflourished **1.4.2 and later are `arm64-v8a`-only** (the 32-bit build stopped at
 1.3.1), so this port -- which emulates ARM32 only -- cannot run them. Supporting
@@ -395,6 +404,26 @@ obb = lib/main.7.com.ea.game.pvz2_na.obb
 
 ---
 
+### Age gate
+
+9.9.x builds ask for the player's age on first launch. The dialog itself is
+answered with the port's normal input (drag the slider, press CONTINUE); what
+used to break was the consent report *after* it, which needs the network.
+
+If a build keeps returning to the age gate, the practical workarounds are:
+
+- play with the network switched off the whole time -- the port is offline-only
+  anyway, and letting the console/emulator stay offline keeps the identity and
+  consent code on its local paths instead of timing out mid-handshake;
+- or replace the CDN/liveconfig asset inside the `.obb` so the age-gate step is
+  not offered at all.
+
+Both are personal suggestions rather than part of the port -- the OBB is the
+game's own content and the accepted way to run the emulator is to leave it
+untouched.
+
+---
+
 ## 🔧 Configuration (`config.ini`)
 
 Single source of truth for paths and debugging (the old `PVZ2_*` environment variables are no longer read). Excerpt of the most useful sections:
@@ -409,6 +438,9 @@ Single source of truth for paths and debugging (the old `PVZ2_*` environment var
 | `[gl]` | `debug_clear` | A loud clear colour instead of the engine's opaque black. |
 | `[runtime]` | `heap_quarantine` | Holds the N most-recently-freed blocks out of the reuse pool (hunts use-after-free). |
 | `[game]` | `user_locale` | The locale the game is told about, e.g. `en_US`. |
+| `[video]` | `window_title` | Window title prefix (default `PvZ2Native`); the FPS or boot progress is appended to it, so two builds running side by side can be told apart. |
+| `[game]` | `skip_identity_check` | 9.9.x only, default `1`. Lets the front end leave the states that wait for the Glu identity handshake (`GAME_IdentityManagement`, `GAME_AppTracking`) and the answered age gate, so the menu comes up offline. `0` restores the original behaviour. |
+| `[game]` | `skip_cdn_check` | 9.9.x only, default `0`. Turns the "Patching Screen" CDN check into its done state, for anyone testing the CDN path without a server. |
 
 ---
 
