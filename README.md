@@ -406,6 +406,22 @@ obb = lib/main.7.com.ea.game.pvz2_na.obb
 
 ### Age gate
 
+The age-gate step lives in the **.obb**, not in `libPVZ2.so`: the native code
+has the same front-end state machine in 9.6.1 / 9.8.1 / 9.9.2 (identical
+`SetState` code and the same 52 `GAME_*` states), and whether the gate is shown
+is decided by the UI data. As shipped:
+
+| build | `UI_AgeGate` | `AgeGateDialog` | first-run gate |
+| --- | --- | --- | --- |
+| 9.9.2 ROW (`main.715...row`) | yes | **yes** | age slider |
+| 9.6.1 GT (`main.675...gt`), RFL (`main.675...rfl`) | yes | no | Welcome / name dialog |
+| 9.8.1 ECLISE (`main.702...app`) | no | no | Welcome / name dialog |
+| SHUTTLE (`main.451...shu`) | no | no | none |
+
+So the modded 9.6.1 / 9.8.1 builds already have the age step switched off in
+their own data, and [`skip_identity_check`](#) only fires where a gate is
+actually shown.
+
 9.9.x builds ask for the player's age on first launch. The dialog itself is
 answered with the port's normal input (drag the slider, press CONTINUE); what
 used to break was the consent report *after* it, which needs the network.

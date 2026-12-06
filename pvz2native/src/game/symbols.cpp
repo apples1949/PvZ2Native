@@ -236,6 +236,11 @@ const GameSymbols kVersions[] = {
             .notify_surface_change              = 0x1277ad4, /* -> driver+326 */
             .notify_app_running                 = 0x1277ac0, /* -> driver+325 */
             .notify_focus_change                = 0x1277aac, /* -> driver+324 */
+            /* PVZHotUIGameState::SetState(int) -- see symbols.h. The front end
+             * state machine is the same 9.x machine as 9.8.1/9.9.2 (identical
+             * 52 GAME_* state names and byte-identical SetState code); found by
+             * this exact instruction sequence. */
+            .game_state_set                     = 0x915bc4,
         },
         .surface_changed_pad = 1, /* body does MOV R5,R2 / MOV R4,R3 -- plain
                                    * static native, confirmed by disassembly,
@@ -326,6 +331,9 @@ const GameSymbols kVersions[] = {
             .notify_surface_change              = 0x12dec00, /* -> driver+326 */
             .notify_app_running                 = 0x12debec, /* -> driver+325 */
             .notify_focus_change                = 0x12debd8, /* -> driver+324 */
+            /* PVZHotUIGameState::SetState(int) -- see symbols.h. Same machine as
+             * 9.6.1/9.9.2; this address is the identical instruction sequence. */
+            .game_state_set                     = 0x95fbf4,
         },
         .surface_changed_pad = 1, /* body does MOV R5,R2 / MOV R4,R3 -- plain
                                    * static native, as in 9.6.1 */
